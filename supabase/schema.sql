@@ -161,7 +161,20 @@ create policy "hadiah dibaca pengguna login" on public.hadiah
     for select to authenticated using (true);
 
 -- ---------------------------------------------------------------------
--- 7. STORAGE (Cloud Storage untuk gambar)
+-- 7. HAK AKSES TABEL
+-- Proyek Supabase baru tidak otomatis memberi akses tabel ke pengguna login.
+-- Tanpa bagian ini muncul error 42501 (permission denied).
+-- ---------------------------------------------------------------------
+grant usage on schema public to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete
+    on public.setoran, public.laporan, public.penjemputan, public.penukaran
+    to authenticated;
+grant select on public.hadiah to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+-- ---------------------------------------------------------------------
+-- 8. STORAGE (Cloud Storage untuk gambar)
 -- Bucket publik: gambar bisa ditampilkan lewat URL publik.
 -- Pengguna hanya boleh mengunggah ke folder bernama id-nya sendiri,
 -- contoh: foto-profil/<user_id>/1733000000000.jpg
