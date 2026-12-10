@@ -57,6 +57,12 @@ class TambahSetoranViewModel(
 
     fun simpan() {
         val state = _uiState.value
+
+        // PERBAIKAN [P2]: tombol Simpan bisa ditekan dua kali sebelum layar sempat
+        // menggambar ulang tombol menjadi nonaktif. Klik kedua ditolak di sini,
+        // jadi insert ke Supabase hanya terjadi satu kali.
+        if (state.sedangMenyimpan) return
+
         val jenis = state.jenis
         val berat = bacaBerat(state.beratTeks)
 
@@ -81,11 +87,16 @@ class TambahSetoranViewModel(
             catatan = state.catatan.trim().ifBlank { null }
         )
 
+        // PERBAIKAN [P2]: tandai "sedang menyimpan" SEBELUM coroutine dijalankan,
+        // supaya klik berikutnya langsung tertahan oleh pengecekan di atas.
+        _uiState.update { it.copy(sedangMenyimpan = true, pesanError = null) }
+
         viewModelScope.launch {
-            _uiState.update { it.copy(sedangMenyimpan = true, pesanError = null) }
             try {
                 repository.tambah(setoranBaru)
-                _uiState.update { it.copy(sedangMenyimpan = false, tersimpan = true) }
+                // sedangMenyimpan sengaja dibiarkan true: tombol tetap nonaktif
+                // sampai layar ini ditutup, jadi tidak bisa menyimpan lagi.
+                _uiState.update { it.copy(tersimpan = true) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
