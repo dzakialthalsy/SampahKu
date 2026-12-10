@@ -46,12 +46,19 @@ class DetailSetoranViewModel(
     }
 
     fun hapus() {
-        val setoran = _uiState.value.setoran ?: return
+        val state = _uiState.value
+        val setoran = state.setoran ?: return
+
+        // PERBAIKAN: sama seperti simpan(). Tombol "Hapus" di dialog yang ditekan
+        // dua kali tidak boleh menghapus dua kali dan menutup dua layar sekaligus.
+        if (state.sedangMenghapus) return
+        _uiState.update { it.copy(sedangMenghapus = true, pesanError = null) }
+
         viewModelScope.launch {
-            _uiState.update { it.copy(sedangMenghapus = true, pesanError = null) }
             try {
                 repository.hapus(setoran.id)
-                _uiState.update { it.copy(sedangMenghapus = false, terhapus = true) }
+                // sedangMenghapus dibiarkan true sampai layar ditutup
+                _uiState.update { it.copy(terhapus = true) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

@@ -2,6 +2,8 @@ package com.example.sampahku.feature.setoran
 
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -26,6 +28,14 @@ data class DetailSetoranRoute(val id: Long)
 private const val KUNCI_SETORAN_BARU = "setoran_baru"
 private const val KUNCI_SETORAN_DIHAPUS = "setoran_dihapus"
 
+/**
+ * PERBAIKAN: true hanya bila layar ini sedang tampil penuh dan bisa disentuh.
+ * Dipakai untuk tombol kembali, tombol +, dan kartu, supaya klik dua kali cepat
+ * tidak membuka layar dua kali atau menutup dua layar sekaligus (Home ikut tertutup).
+ */
+private fun NavBackStackEntry.bolehPindahLayar(): Boolean =
+    lifecycle.currentState == Lifecycle.State.RESUMED
+
 fun NavGraphBuilder.setoranGraph(navController: NavHostController) {
     composable<SetoranRoute> { entry ->
         // menerima hasil dari layar b dan layar c
@@ -42,15 +52,17 @@ fun NavGraphBuilder.setoranGraph(navController: NavHostController) {
                 entry.savedStateHandle[KUNCI_SETORAN_BARU] = false
                 entry.savedStateHandle[KUNCI_SETORAN_DIHAPUS] = false
             },
-            onKembali = { navController.popBackStack() },
-            onTambah = { navController.navigate(TambahSetoranRoute) },
-            onBukaDetail = { id -> navController.navigate(DetailSetoranRoute(id)) }
+            onKembali = { if (entry.bolehPindahLayar()) navController.popBackStack() },
+            onTambah = { if (entry.bolehPindahLayar()) navController.navigate(TambahSetoranRoute) },
+            onBukaDetail = { id ->
+                if (entry.bolehPindahLayar()) navController.navigate(DetailSetoranRoute(id))
+            }
         )
     }
 
-    composable<TambahSetoranRoute> {
+    composable<TambahSetoranRoute> { entry ->
         TambahSetoranScreen(
-            onKembali = { navController.popBackStack() },
+            onKembali = { if (entry.bolehPindahLayar()) navController.popBackStack() },
             onTersimpan = {
                 // Mengirim hasil "setoran_baru" = true kembali ke Layar A
                 navController.previousBackStackEntry
@@ -65,7 +77,7 @@ fun NavGraphBuilder.setoranGraph(navController: NavHostController) {
         val route = entry.toRoute<DetailSetoranRoute>()
         DetailSetoranScreen(
             idSetoran = route.id,
-            onKembali = { navController.popBackStack() },
+            onKembali = { if (entry.bolehPindahLayar()) navController.popBackStack() },
             onDihapus = {
                 navController.previousBackStackEntry
                     ?.savedStateHandle
