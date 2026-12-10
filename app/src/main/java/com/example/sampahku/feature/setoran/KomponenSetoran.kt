@@ -6,12 +6,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -28,8 +31,9 @@ import java.util.TimeZone
 /** total poin dan total berat. */
 @Composable
 fun KartuRingkasanSetoran(
-    totalPoin: Int,
+    totalPoin: Long,
     totalBeratKg: Double,
+    jumlahSetoran: Long,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -38,33 +42,42 @@ fun KartuRingkasanSetoran(
         ),
         modifier = modifier.fillMaxWidth()
     ) {
-        Row(modifier = Modifier.padding(20.dp)) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Total poin",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                Text(
-                    text = "$totalPoin",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+        Column(modifier = Modifier.padding(20.dp)) {
+            Row {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Total poin",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Text(
+                        text = formatAngka(totalPoin),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = "Total berat",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Text(
+                        text = formatBerat(totalBeratKg),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
             }
-            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text(
-                    text = "Total berat",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                Text(
-                    text = formatBerat(totalBeratKg),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
+            // PERBAIKAN [P3]: jumlah semua setoran, dihitung database
+            Text(
+                text = "Dari ${formatAngka(jumlahSetoran)} setoran",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(top = 8.dp)
+            )
         }
     }
 }
@@ -121,6 +134,48 @@ fun TampilanGagalSetoran(pesan: String, onCobaLagi: () -> Unit, modifier: Modifi
     }
 }
 
+/**
+ * PERBAIKAN [P3]: baris di bawah daftar.
+ * - Masih ada halaman: tampil lingkaran memuat dan halaman berikutnya diminta otomatis.
+ * - Gagal memuat halaman: tampil pesan dan tombol "Coba lagi" (tidak mengulang otomatis).
+ */
+@Composable
+fun FooterHalamanSetoran(
+    jumlahTampil: Int,
+    pesanError: String?,
+    onMuatLagi: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+    ) {
+        if (pesanError != null) {
+            Text(
+                text = pesanError,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center
+            )
+            OutlinedButton(onClick = onMuatLagi, modifier = Modifier.padding(top = 8.dp)) {
+                Text("Coba lagi")
+            }
+        } else {
+            // Baris ini baru digambar saat pengguna menggulir sampai bawah,
+            // jadi permintaan halaman berikutnya terjadi tepat waktu.
+            // Kunci jumlahTampil: setiap halaman baru masuk, efek ini boleh jalan lagi.
+            LaunchedEffect(jumlahTampil) { onMuatLagi() }
+            CircularProgressIndicator(modifier = Modifier.size(28.dp))
+        }
+    }
+}
+
+/** 11000 menjadi "11.000". */
+fun formatAngka(angka: Long): String =
+    DecimalFormat("#,##0", DecimalFormatSymbols(Locale.forLanguageTag("id-ID"))).format(angka)
+
 fun formatBerat(beratKg: Double): String {
     val format = DecimalFormat("#,##0.##", DecimalFormatSymbols(Locale.forLanguageTag("id-ID")))
     return "${format.format(beratKg)} kg"
@@ -166,6 +221,23 @@ fun KartuSetoranPreview() {
 @Composable
 fun KartuRingkasanSetoranPreview() {
     SampahKuTheme {
-        KartuRingkasanSetoran(totalPoin = 63, totalBeratKg = 7.7, modifier = Modifier.padding(16.dp))
+        KartuRingkasanSetoran(
+            totalPoin = 63,
+            totalBeratKg = 7.7,
+            jumlahSetoran = 3,
+            modifier = Modifier.padding(16.dp)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun FooterHalamanSetoranPreview() {
+    SampahKuTheme {
+        FooterHalamanSetoran(
+            jumlahTampil = 20,
+            pesanError = "Tidak bisa terhubung ke server. Periksa koneksi internet.",
+            onMuatLagi = {}
+        )
     }
 }

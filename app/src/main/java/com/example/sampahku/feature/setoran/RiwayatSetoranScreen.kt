@@ -60,6 +60,7 @@ fun RiwayatSetoranScreen(
         RiwayatSetoranContent(
             uiState = uiState,
             onCobaLagi = viewModel::muat,
+            onMuatLagi = viewModel::muatLagi,
             onBukaDetail = onBukaDetail,
             modifier = Modifier.padding(innerPadding)
         )
@@ -71,6 +72,7 @@ fun RiwayatSetoranScreen(
 fun RiwayatSetoranContent(
     uiState: SetoranUiState,
     onCobaLagi: () -> Unit,
+    onMuatLagi: () -> Unit,
     onBukaDetail: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -96,7 +98,8 @@ fun RiwayatSetoranContent(
                 item {
                     KartuRingkasanSetoran(
                         totalPoin = uiState.totalPoin,
-                        totalBeratKg = uiState.totalBeratKg
+                        totalBeratKg = uiState.totalBeratKg,
+                        jumlahSetoran = uiState.jumlahSetoran
                     )
                 }
 
@@ -130,6 +133,17 @@ fun RiwayatSetoranContent(
                         onClick = { onBukaDetail(setoran.id) }
                     )
                 }
+
+                // PERBAIKAN [P3]: baris bawah untuk memuat halaman berikutnya
+                if (uiState.adaHalamanBerikutnya) {
+                    item(key = "footer-halaman") {
+                        FooterHalamanSetoran(
+                            jumlahTampil = uiState.daftar.size,
+                            pesanError = uiState.pesanErrorHalaman,
+                            onMuatLagi = onMuatLagi
+                        )
+                    }
+                }
             }
         }
     }
@@ -144,9 +158,11 @@ fun RiwayatSetoranContentPreview() {
                 daftar = contohSetoran,
                 totalPoin = 63,
                 totalBeratKg = 7.7,
+                jumlahSetoran = 3,
                 sedangMemuat = false
             ),
             onCobaLagi = {},
+            onMuatLagi = {},
             onBukaDetail = {}
         )
     }
@@ -159,6 +175,7 @@ fun RiwayatSetoranKosongPreview() {
         RiwayatSetoranContent(
             uiState = SetoranUiState(sedangMemuat = false),
             onCobaLagi = {},
+            onMuatLagi = {},
             onBukaDetail = {}
         )
     }
