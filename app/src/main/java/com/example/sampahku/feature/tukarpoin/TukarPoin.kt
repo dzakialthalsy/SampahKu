@@ -25,8 +25,25 @@ data class Penukaran(
     @SerialName("hadiah_id") val hadiahId: Long,
     @SerialName("poin_dipakai") val poinDipakai: Int,
     val status: String,
-    @SerialName("created_at") val createdAt: String
+    @SerialName("created_at") val createdAt: String,
+    /** Nama dan gambar hadiah, diisi lewat join: select("*, hadiah(nama, gambar_url)"). */
+    val hadiah: HadiahSingkat? = null
 )
+
+/** Potongan data hadiah yang ikut di riwayat penukaran (hasil join). */
+@Serializable
+data class HadiahSingkat(
+    val nama: String,
+    @SerialName("gambar_url") val gambarUrl: String? = null
+)
+
+/** Hanya kolom poin dari tabel setoran, untuk menghitung total poin masuk. */
+@Serializable
+data class PoinSetoran(val poin: Int)
+
+/** Hanya kolom poin_dipakai dari tabel penukaran, untuk menghitung poin keluar. */
+@Serializable
+data class PoinPenukaran(@SerialName("poin_dipakai") val poinDipakai: Int)
 
 /** Data untuk INSERT ke tabel penukaran saat tombol "Tukar" ditekan (Create). */
 @Serializable
