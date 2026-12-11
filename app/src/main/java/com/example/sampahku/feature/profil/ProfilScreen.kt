@@ -1,5 +1,6 @@
 package com.example.sampahku.feature.profil
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -55,6 +56,7 @@ fun ProfilScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    BackHandler(enabled = uiState.sedangKeluar) {}
 
     // Photo Picker bawaan Android: tidak perlu izin akses galeri
     val pemilihFoto = rememberLauncherForActivityResult(
@@ -71,7 +73,11 @@ fun ProfilScreen(
     }
 
     Scaffold(
-        topBar = { TopBarKembali(judul = "Profil Saya", onKembali = onKembali) },
+        topBar = {
+            TopBarKembali(judul = "Profil Saya") {
+                if (!viewModel.uiState.value.sedangKeluar) onKembali()
+            }
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         if (uiState.sedangMemuat && uiState.profil == null) {
@@ -116,7 +122,7 @@ fun ProfilContent(
         )
         OutlinedButton(
             onClick = onGantiFoto,
-            enabled = !uiState.sedangMengunggah,
+            enabled = !uiState.sedangMengunggah && !uiState.sedangKeluar,
             modifier = Modifier.padding(top = 12.dp)
         ) {
             Text(if (uiState.profil?.fotoUrl == null) "Unggah Foto" else "Ganti Foto")
@@ -133,13 +139,15 @@ fun ProfilContent(
             value = uiState.namaInput,
             onValueChange = onNamaBerubah,
             label = { Text("Nama") },
+            enabled = !uiState.sedangKeluar,
             singleLine = true,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
             modifier = Modifier.fillMaxWidth()
         )
         Button(
             onClick = onSimpanNama,
-            enabled = !uiState.sedangMenyimpan && uiState.namaInput.trim() != uiState.profil?.nama,
+            enabled = !uiState.sedangKeluar && !uiState.sedangMenyimpan &&
+                uiState.namaInput.trim() != uiState.profil?.nama,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp)
@@ -151,10 +159,11 @@ fun ProfilContent(
 
         OutlinedButton(
             onClick = onLogout,
+            enabled = !uiState.sedangKeluar,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Keluar")
+            Text(if (uiState.sedangKeluar) "Sedang keluar..." else "Keluar")
         }
     }
 }

@@ -21,6 +21,7 @@ data class ProfilUiState(
     val sedangMemuat: Boolean = true,
     val sedangMenyimpan: Boolean = false,
     val sedangMengunggah: Boolean = false,
+    val sedangKeluar: Boolean = false,
     /** Pesan singkat untuk Snackbar, contohnya "Nama disimpan". */
     val pesan: String? = null
 )
@@ -115,13 +116,15 @@ class ProfilViewModel(application: Application) : AndroidViewModel(application) 
 
     /** Setelah logout, SampahKuApp otomatis membuka halaman Login. */
     fun logout() {
+        if (_uiState.value.sedangKeluar) return
+        _uiState.update { it.copy(sedangKeluar = true, pesan = null) }
         viewModelScope.launch {
             try {
                 authRepository.logout()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(pesan = e.pesanRamah()) }
+                _uiState.update { it.copy(sedangKeluar = false, pesan = e.pesanRamah()) }
             }
         }
     }
