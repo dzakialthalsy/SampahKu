@@ -21,6 +21,7 @@ Dibuat dengan Kotlin, Jetpack Compose, ViewModel, dan Supabase
 1. Buat project baru di https://supabase.com.
 2. Buka **SQL Editor**, tempel seluruh isi `supabase/schema.sql`, lalu **Run**.
    Ini membuat semua tabel, aturan keamanan (RLS), contoh data hadiah, dan dua bucket Storage.
+   Setelah itu jalankan juga `supabase/tukar_poin.sql` (trigger cek poin dan stok untuk fitur Tukar Poin).
 3. Supaya register bisa langsung login tanpa cek email, buka
    **Authentication > Sign In / Providers > Email** lalu matikan **Confirm email**.
 4. Buka **Project Settings > API**, salin **Project URL** dan kunci **anon public**,
