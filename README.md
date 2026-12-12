@@ -9,7 +9,7 @@ Dibuat dengan Kotlin, Jetpack Compose, ViewModel, dan Supabase
 | Fitur | Pemilik | Tabel | Folder |
 |---|---|---|---|
 | Login, Register, Profil + foto | Bersama (fondasi) | `profiles`, bucket `foto-profil` | `feature/auth`, `feature/profil`, `feature/home` |
-| Setor Sampah | Anggota 1 | `setoran` | `feature/setoran` |
+| Setor Sampah | Anggota 1: Alfiah Nur Fadillah Amalia | `setoran` | `feature/setoran` |
 | Lapor Sampah Liar (pakai foto) | Anggota 2 | `laporan`, bucket `foto-laporan` | `feature/laporan` |
 | Jemput Sampah | Anggota 3 | `penjemputan` | `feature/jemput` |
 | Tukar Poin | Anggota 4 | `hadiah`, `penukaran` | `feature/tukarpoin` |
